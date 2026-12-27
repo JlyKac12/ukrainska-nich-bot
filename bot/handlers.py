@@ -77,7 +77,7 @@ RULES_TEXT = (
 @router.message(Command("start"))
 async def start_cmd(message: Message):
     await message.answer(
-        "🇺🇦 <b>Українська ніч</b>\n"
+        "🇺🇦 Українська ніч\n"
         "Гра на дедукцію, довіру та виживання!\n\n"
         "🏙️ Створіть кімнату в групі командою /newgame.\n"
         "🔐 Для отримання секретних ролей натисніть /start у приватному чаті.",
