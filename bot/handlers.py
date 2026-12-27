@@ -253,9 +253,15 @@ async def begin_night(bot: Bot, game):
     game["round"] = game.get("round", 0) or 1
     game["night_actions"] = {}
     await save_game(game)
-    await bot.send_message(game["chat_id"],
+
+    await send_replacing(
+        bot,
+        game["chat_id"],
+        "night",
         f"🌙 <b>НОЧЬ {game['round']}</b>\nГород засыпает. У специальных ролей есть 45 секунд на действия.",
-        parse_mode="HTML")
+        parse_mode="HTML"
+    )
+
     for uid, p in game["players"].items():
         if not p.get("alive"):
             continue
@@ -264,6 +270,7 @@ async def begin_night(bot: Bot, game):
         if action:
             title = {"attack": "Выберите цель атаки:", "save": "Кого вы хотите спасти?", "check": "Кого проверить этой ночью?"}[action]
             await safe_dm(bot, uid, f"🌙 Ночь {game['round']}\n{title}", target_keyboard(game, action))
+
     await asyncio.sleep(45)
     await resolve_night(bot, game["code"])
 
@@ -317,7 +324,13 @@ async def begin_voting(bot, code):
     game["phase"] = "voting"
     game["votes"] = {}
     await save_game(game)
-    await bot.send_message(game["chat_id"], "🗳️ <b>ГОЛОСОВАНИЕ — 45 СЕКУНД</b>\nВыберите игрока, которого считаете оккупантом.", parse_mode="HTML")
+    await send_replacing(
+        bot,
+        game["chat_id"],
+        "voting",
+        "🗳️ <b>ГОЛОСОВАНИЕ — 45 СЕКУНД</b>\nВыберите игрока, которого считаете оккупантом.",
+        parse_mode="HTML"
+    )
     for uid in living_ids(game):
         await safe_dm(bot, uid, "🗳️ Ваш голос:", vote_keyboard(game))
     await asyncio.sleep(45)
@@ -385,7 +398,13 @@ async def resolve_voting(bot, code):
             result = f"По итогам голосования игру покидает <b>{p['name']}</b>."
     game["phase"] = "day"
     await save_game(game)
-    await bot.send_message(game["chat_id"], "🗳️ <b>ИТОГИ ГОЛОСОВАНИЯ</b>\n" + result, parse_mode="HTML")
+    await send_replacing(
+        bot,
+        game["chat_id"],
+        "results",
+        "🗳️ <b>ИТОГИ ГОЛОСОВАНИЯ</b>\n" + result,
+        parse_mode="HTML"
+    )
     winner = check_winner(game)
     if winner:
         await finish_game(bot, game, winner)
