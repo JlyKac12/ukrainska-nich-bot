@@ -123,11 +123,22 @@ async def new_game_cmd(message: Message):
         "username": message.from_user.username,
         "alive": True,
     }
+                "username": message.from_user.username,
+        "alive": True,
+    }
     await save_game(game)
-    await message.answer(await lobby_text(game), reply_markup=join_keyboard(game["code"]), parse_mode="HTML")
+    await send_replacing(
+        message.bot,
+        message.chat.id,
+        "lobby",
+        await lobby_text(game),
+        reply_markup=join_keyboard(game["code"]),
+        parse_mode="HTML"
+    )
 
 @router.message(Command("join"))
 async def join_cmd(message: Message):
+
     parts = (message.text or "").split(maxsplit=1)
     if len(parts) < 2:
         await message.answer("Укажите код: /join ABC123")
@@ -150,8 +161,14 @@ async def add_player(message, code):
     await save_game(game)
     await message.answer(f"Вы в игре! Комната <code>{code}</code>.", parse_mode="HTML")
     try:
-        await message.bot.send_message(game["chat_id"], await lobby_text(game),
-                                       reply_markup=join_keyboard(code), parse_mode="HTML")
+        await send_replacing(
+            message.bot,
+            game["chat_id"],
+            "lobby",
+            await lobby_text(game),
+            reply_markup=join_keyboard(code),
+            parse_mode="HTML"
+        )
     except Exception:
         pass
 
@@ -174,8 +191,14 @@ async def join_callback(callback: CallbackQuery):
     await callback.answer("Вы присоединились!")
     await safe_dm(callback.bot, uid, f"🇺🇦 Вы в комнате <b>{code}</b>. Дождитесь начала игры.", None)
     try:
-        await callback.bot.send_message(game["chat_id"], await lobby_text(game),
-                                        reply_markup=join_keyboard(code), parse_mode="HTML")
+        await send_replacing(
+            callback.bot,
+            game["chat_id"],
+            "lobby",
+            await lobby_text(game),
+            reply_markup=join_keyboard(code),
+            parse_mode="HTML"
+        )
     except Exception:
         pass
 
