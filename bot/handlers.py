@@ -123,9 +123,7 @@ async def new_game_cmd(message: Message):
         "username": message.from_user.username,
         "alive": True,
     }
-                "username": message.from_user.username,
-        "alive": True,
-    }
+                
     await save_game(game)
     await send_replacing(
         message.bot,
@@ -299,21 +297,39 @@ async def resolve_night(bot: Bot, code):
         game["phase"] = "day"
         game["votes"] = {}
         await save_game(game)
+
         if died:
-            await bot.send_message(game["chat_id"],
-                f"🚨 <b>УТРО. НОЧЬ ЗАВЕРШИЛАСЬ.</b>\nАтака достигла цели. Игрок <b>{died}</b> погиб и покидает игру.",
-                parse_mode="HTML")
+            morning_text = (
+                f"🚨 <b>УТРО. НОЧЬ ЗАВЕРШИЛАСЬ.</b>\n"
+                f"Атака достигла цели. Игрок <b>{died}</b> погиб и покидает игру."
+            )
         else:
-            await bot.send_message(game["chat_id"],
-                "🛡️ <b>УТРО. ЖЕРТВ НЕТ.</b>\nЭтой ночью никто не погиб. Город просыпается.",
-                parse_mode="HTML")
+            morning_text = (
+                "🛡️ <b>УТРО. ЖЕРТВ НЕТ.</b>\n"
+                "Этой ночью никто не погиб. Город просыпается."
+            )
+
+        await send_replacing(
+            bot,
+            game["chat_id"],
+            "morning",
+            morning_text,
+            parse_mode="HTML"
+        )
+
         winner = check_winner(game)
         if winner:
             await finish_game(bot, game, winner)
             return
-        await bot.send_message(game["chat_id"],
+
+        await send_replacing(
+            bot,
+            game["chat_id"],
+            "discussion",
             "🗣️ <b>ВРЕМЯ ОБСУЖДЕНИЯ — 90 СЕКУНД</b>\nОбсудите, кому можно доверять. После обсуждения начнётся голосование.",
-            parse_mode="HTML")
+            parse_mode="HTML"
+        )
+
         await asyncio.sleep(90)
         await begin_voting(bot, code)
 
