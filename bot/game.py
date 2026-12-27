@@ -1,8 +1,8 @@
 import random
 import string
 
-MIN_PLAYERS = 5
-MAX_PLAYERS = 12
+MIN_PLAYERS = 4
+MAX_PLAYERS = 8
 
 ROLE_NAMES = {
     "occupant": "☠️ Оккупант",
