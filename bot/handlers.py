@@ -2,7 +2,7 @@ import asyncio
 import logging
 from aiogram import Router, F, Bot
 from aiogram.filters import Command
-from aiogram.types import Message, CallbackQuery
+from aiogram.types import Message, CallbackQuery, FSInputFile
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.exceptions import TelegramForbiddenError, TelegramBadRequest
 from .storage import save_game, get_game, get_game_by_chat
@@ -76,11 +76,14 @@ RULES_TEXT = (
 
 @router.message(Command("start"))
 async def start_cmd(message: Message):
-    await message.answer(
-        "🇺🇦 Українська ніч\n"
-        "Гра на дедукцію, довіру та виживання!\n\n"
-        "🏙️ Створіть кімнату в групі командою /newgame.\n"
-        "🔐 Для отримання секретних ролей натисніть /start у приватному чаті.",
+    await message.answer_animation(
+        animation=FSInputFile("ukrainska_nich.gif"),
+        caption=(
+            "🇺🇦 Українська ніч\n"
+            "Гра на дедукцію, довіру та виживання!\n\n"
+            "🏙️ Створіть кімнату в групі командою /newgame.\n"
+            "🔐 Для отримання секретних ролей натисніть /start у приватному чаті."
+        ),
         reply_markup=start_keyboard()
     )
 
