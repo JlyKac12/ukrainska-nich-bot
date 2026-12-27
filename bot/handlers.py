@@ -134,6 +134,28 @@ async def new_game_cmd(message: Message):
         parse_mode="HTML"
     )
 
+@router.message(Command("endgame"))
+async def end_game_cmd(message: Message):
+    if message.chat.type == "private":
+        await message.answer("Эту команду нужно использовать в игровом чате.")
+        return
+
+    game = await get_game_by_chat(message.chat.id)
+
+    if not game:
+        await message.answer("Активная комната не найдена.")
+        return
+
+    if message.from_user.id != game["creator_id"]:
+        await message.answer("Завершить комнату может только её создатель.")
+        return
+
+    game["status"] = "finished"
+    game["phase"] = "finished"
+    await save_game(game)
+
+    await message.answer("🏁 Комната завершена.")
+
 @router.message(Command("join"))
 async def join_cmd(message: Message):
 
