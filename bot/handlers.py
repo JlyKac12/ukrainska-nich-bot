@@ -53,15 +53,42 @@ async def lobby_text(game):
               "Минимум для старта — 5 игроков."]
     return "\n".join(lines)
 
+def start_keyboard():
+    kb = InlineKeyboardBuilder()
+    kb.button(text="📖 Правила гри", callback_data="show_rules")
+    return kb.as_markup()
+
+
+RULES_TEXT = (
+    "📖 <b>Правила гри «Українська ніч»</b>\n\n"
+    "👥 Гравці: від 5 до 12 осіб.\n"
+    "У грі є окупант, поліцейський, лікар та мирні жителі.\n\n"
+    "🌙 Ніч: окупант обирає гравця для усунення, "
+    "лікар — кого врятувати, а поліцейський — кого перевірити.\n\n"
+    "☀️ День: гравці обговорюють події та голосують.\n\n"
+    "🏆 Мирні перемагають, якщо окупанта усунуто. "
+    "Окупант перемагає, якщо його кількість стає не меншою "
+    "за кількість інших живих гравців.\n\n"
+    "🎮 Для початку додайте бота до групи та надішліть /newgame. "
+    "Кожен гравець має натиснути /start у приватному чаті з ботом."
+)
+
+
 @router.message(Command("start"))
 async def start_cmd(message: Message):
     await message.answer(
         "🇺🇦 <b>Українська ніч</b>\n"
-        "Социальная игра на дедукцию, доверие и выживание.\n\n"
-        "Добавьте меня в группу и создайте комнату командой /newgame. "
-        "Чтобы получать секретные роли и ночные задания, сначала нажмите /start в личном чате со мной."
+        "Гра на дедукцію, довіру та виживання!\n\n"
+        "🏙️ Створіть кімнату в групі командою /newgame.\n"
+        "🔐 Для отримання секретних ролей натисніть /start у приватному чаті.",
+        reply_markup=start_keyboard()
     )
 
+
+@router.callback_query(F.data == "show_rules")
+async def show_rules_callback(callback: CallbackQuery):
+    await callback.answer()
+    await callback.message.answer(RULES_TEXT, parse_mode="HTML")
 @router.message(Command("newgame"))
 async def new_game_cmd(message: Message):
     if message.chat.type == "private":
@@ -338,11 +365,4 @@ async def finish_game(bot, game, winner):
 
 @router.message(Command("rules"))
 async def rules_cmd(message: Message):
-    await message.answer(
-        "📖 <b>Правила «Українська ніч»</b>\n"
-        "5–12 игроков. В игре один оккупант, один полицейский, один врач и остальные мирные жители. "
-        "Ночью оккупант выбирает цель, врач — кого спасти, полицейский — кого проверить. "
-        "Днём все обсуждают и голосуют. Горожане побеждают, когда оккупант исключён; "
-        "оккупант побеждает, когда его число сравнивается с числом остальных живых игроков.",
-        parse_mode="HTML"
-    )
+    await message.answer(RULES_TEXT, parse_mode="HTML")
