@@ -9,6 +9,21 @@ from .storage import save_game, get_game, get_game_by_chat
 from .game import create_game, assign_roles, living_ids, check_winner, ROLE_NAMES, player_label, MIN_PLAYERS, MAX_PLAYERS
 
 router = Router()
+MESSAGE_IDS = {}
+
+async def send_replacing(bot, chat_id, key, text, **kwargs):
+    old_id = MESSAGE_IDS.get((chat_id, key))
+
+    if old_id:
+        try:
+            await bot.delete_message(chat_id, old_id)
+        except (TelegramBadRequest, TelegramForbiddenError):
+            pass
+
+    sent = await bot.send_message(chat_id, text, **kwargs)
+    MESSAGE_IDS[(chat_id, key)] = sent.message_id
+    return sent
+    
 LOCKS = {}
 
 def lock_for(code):
@@ -50,7 +65,7 @@ async def lobby_text(game):
     for i, p in enumerate(game["players"].values(), 1):
         lines.append(f"{i}. {p['name']}")
     lines += ["", f"Для входа нажмите кнопку ниже или отправьте /join {game['code']} боту в личные сообщения.",
-              "Минимум для старта — 5 игроков."]
+              "Минимум для старта — 4 игрока."]
     return "\n".join(lines)
 
 def start_keyboard():
